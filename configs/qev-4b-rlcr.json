@@ -1,0 +1,54 @@
+{
+  "model": {
+    "base": "Qwen/Qwen3.5-4B-Base",
+    "revision": null,
+    "head_dim": 256,
+    "head_heads": 4,
+    "head_layers": 2,
+    "lora_rank": 64,
+    "lora_dropout": 0.0,
+    "weights_dtype": "bf16",
+    "attention": "sdpa",
+    "rows_per_forward": 32,
+    "layout": "state-question-candidate.v1",
+    "max_padding_ratio": 1.25,
+    "max_padded_tokens": 8192,
+    "choice_none_policy": "as-provided",
+    "candidate_interaction": "last-full-attention"
+  },
+  "limits": {
+    "max_state": 2048,
+    "max_question": 256,
+    "max_candidate": 128,
+    "max_path": 2560,
+    "max_candidates": 64
+  },
+  "training": {
+    "epochs": 1,
+    "batch_size": 8,
+    "accum": 2,
+    "seed": 17,
+    "lr": 5e-06,
+    "head_lr": 1e-05,
+    "joint_gate_lr": 0.001,
+    "weight_decay": 0.01,
+    "warmup_steps": 50,
+    "head_warmup_steps": 0,
+    "ord_w": 0.0,
+    "gradient_checkpointing": true,
+    "save_every": 100,
+    "autocast": "bf16",
+    "batch_assignment": "leaf-balanced-v1",
+    "prefix_execution": "tree-batched",
+    "none_insert_prob": 0.0,
+    "none_absent_prob": 0.0,
+    "rlcr": {
+      "group_size": 32,
+      "sigma_start": 0.25,
+      "sigma_end": 0.08,
+      "policy_weight": 0.25,
+      "ce_weight": 0.5,
+      "rps_weight": 0.1
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "qev.data.v1",
+  "files": {
+    "train": {
+      "file": "train.jsonl",
+      "role": "train",
+      "records": 269271,
+      "questions": 269271,
+      "by_source": {
+        "asap": 20327,
+        "chinese_logic": 4352,
+        "chnsenticorp": 7160,
+        "douban_243k": 5337,
+        "douban_dmsc": 69105,
+        "go_emotions": 5322,
+        "imdb": 12951,
+        "nlpcc2014": 5769,
+        "rotten_tomatoes": 5049,
+        "smp2020_usual": 26446,
+        "smp2020_virus": 6736,
+        "tweeteval_irony": 5718,
+        "tweeteval_sentiment": 5271,
+        "weibo": 15001,
+        "yelp": 74727
+      },
+      "sha256": "348a45f0d1da7c4d02097b900e02686d5308e3c30e83d3e315f6e5e7abb90b8f"
+    },
+    "dev": {
+      "file": "dev.jsonl",
+      "role": "development",
+      "records": 6750,
+      "questions": 6750,
+      "by_source": {
+        "asap": 450,
+        "chinese_logic": 450,
+        "chnsenticorp": 450,
+        "douban_243k": 450,
+        "douban_dmsc": 450,
+        "go_emotions": 450,
+        "imdb": 450,
+        "nlpcc2014": 450,
+        "rotten_tomatoes": 450,
+        "smp2020_usual": 450,
+        "smp2020_virus": 450,
+        "tweeteval_irony": 450,
+        "tweeteval_sentiment": 450,
+        "weibo": 450,
+        "yelp": 450
+      },
+      "sha256": "ec250d17207b016954fc81462590f817a152a12ac2e68c8a7145c6cc54d9822c"
+    },
+    "test": {
+      "file": "test.jsonl",
+      "role": "test",
+      "records": 24709,
+      "questions": 24709,
+      "by_source": {
+        "asap": 2000,
+        "chinese_logic": 960,
+        "chnsenticorp": 1172,
+        "douban_243k": 2000,
+        "douban_dmsc": 2000,
+        "go_emotions": 2000,
+        "imdb": 2000,
+        "nlpcc2014": 727,
+        "rotten_tomatoes": 1066,
+        "smp2020_usual": 2000,
+        "smp2020_virus": 2000,
+        "tweeteval_irony": 784,
+        "tweeteval_sentiment": 2000,
+        "weibo": 2000,
+        "yelp": 2000
+      },
+      "sha256": "5c9e979fabba1f081c21961411f80ed63c57d19d4f94c4ff9678ac27c5430d59"
+    }
+  }
+}
