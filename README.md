@@ -67,8 +67,10 @@ Evaluate a checkpoint on prepared JSONL data:
 
 ```bash
 python scripts/eval_qev.py \
-  --checkpoint Lensarism/jev-sentiment-4b \
-  --base Qwen/Qwen3.5-4B-Base \
+  --checkpoint Lensarism/jev-sentiment-0.8b \
+  --base Qwen/Qwen3.5-0.8B-Base \
   --data path/to/prepared-data \
   --split test
 ```
+
+For `Lensarism/jev-sentiment-4b`, download the repository first and pass the `sft` (or `rlcr`) subdirectory as `--checkpoint` with `--base Qwen/Qwen3.5-4B-Base`.
