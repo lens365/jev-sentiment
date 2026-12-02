@@ -7,11 +7,11 @@ python -m pip install 'pyarrow>=16'
 python scripts/build_sentiment_dataset.py --out data/prepared/sentiment-rebuilt
 ```
 
-The command reads `data/raw/` from the checkout by default. Use `--root /path/to/project` to read `/path/to/project/data/raw/` instead. Choose a new `--out` directory for each run. The output contains `train.jsonl`, `dev.jsonl`, `test.jsonl`, `manifest.json`, and `split-report.json`. The manifest records counts and SHA-256 for the generated files. Pass this directory as `--data` to `qev-train` or `scripts/eval_qev.py`.
+The command reads `data/raw/` from the checkout by default. Use `--root /path/to/project` to read `/path/to/project/data/raw/` instead. Choose a new `--out` directory for each run. The output contains `train.jsonl`, `dev.jsonl`, `test.jsonl`, `manifest.json`, and `split-report.json`. The manifest records sample counts by split and source. Pass this directory as `--data` to `qev-train` or `scripts/eval_qev.py`.
 
 ## Source files
 
-Paths are relative to `data/raw/`. A brace expression lists required files or subdirectories. Archives for ASAP and SMP2020 are read after unpacking. Run `sha256sum -c ../../metadata/source-inputs.sha256` from the checkout's `data/raw/` to verify the source files used for the reference rebuild.
+Paths are relative to `data/raw/`. A brace expression lists required files or subdirectories. Archives for ASAP and SMP2020 are read after unpacking.
 
 | Dataset | Local paths |
 | --- | --- |
@@ -29,7 +29,7 @@ Paths are relative to `data/raw/`. A brace expression lists required files or su
 | [TweetEval](https://huggingface.co/datasets/cardiffnlp/tweet_eval) | `tweet_eval/{irony,sentiment}/{train,validation,test}-00000-of-00001.parquet` |
 | [GoEmotions](https://huggingface.co/datasets/google-research-datasets/go_emotions), `simplified` config | `go_emotions/{train,validation,test}-00000-of-00001.parquet` with the Hugging Face `ClassLabel` metadata |
 
-The source datasets retain their original terms. The project distributes the generator and checksum manifests. Obtain the text files from the source datasets separately.
+The source datasets retain their original terms. Obtain the text files from the source datasets separately.
 
 ## Assembly rules
 
@@ -40,7 +40,7 @@ The source datasets retain their original terms. The project distributes the gen
 
 The writer checks that each question has a valid target, no normalized text is repeated, no normalized film appears in multiple splits, and the training quotas and rating counts match. The split report records the generated counts and final-stage filtering totals.
 
-With the 35 files in the input checksum list and the default options, the reference run produced **270,000 train, 6,750 dev, and 24,719 test questions**. The [rebuilt manifest](metadata/rebuilt-dataset-manifest.json) records the reference split hashes.
+With the source files listed above and the default options, the reference run produced **270,000 train, 6,750 dev, and 24,719 test questions**. The [rebuilt manifest](metadata/rebuilt-dataset-manifest.json) lists the counts by source.
 
 ## Relation to the published results
 

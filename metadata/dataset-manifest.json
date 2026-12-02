@@ -22,8 +22,7 @@
         "tweeteval_sentiment": 5271,
         "weibo": 15001,
         "yelp": 74727
-      },
-      "sha256": "348a45f0d1da7c4d02097b900e02686d5308e3c30e83d3e315f6e5e7abb90b8f"
+      }
     },
     "dev": {
       "file": "dev.jsonl",
@@ -46,8 +45,7 @@
         "tweeteval_sentiment": 450,
         "weibo": 450,
         "yelp": 450
-      },
-      "sha256": "ec250d17207b016954fc81462590f817a152a12ac2e68c8a7145c6cc54d9822c"
+      }
     },
     "test": {
       "file": "test.jsonl",
@@ -70,8 +68,7 @@
         "tweeteval_sentiment": 2000,
         "weibo": 2000,
         "yelp": 2000
-      },
-      "sha256": "5c9e979fabba1f081c21961411f80ed63c57d19d4f94c4ff9678ac27c5430d59"
+      }
     }
   }
 }

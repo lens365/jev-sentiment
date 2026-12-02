@@ -17,7 +17,7 @@ from prepare_benchmark_suite import (build_asap_multi, build_en_binary, build_sm
                                      build_tweeteval, build_yelp_score)
 from prepare_dmsc import raw_rows
 from prepare_extra_datasets import build_douban_score, build_logic_sentiment, build_nlpcc2014_emotion
-from qev.data import file_hash, json_rows, write_json
+from qev.data import json_rows, write_json
 from qev.schema import Record, typed_question
 
 
@@ -317,7 +317,7 @@ def write_dataset(output, splits, seed, quota, skipped):
                     if question.type == "score":
                         counts[f"{ex.language}/score/{question.label}"] += 1
             entries[split] = dict(file=path.name, role=ROLES[split], records=len(items), questions=len(items),
-                                  by_source=dict(sorted(sources.items())), sha256=file_hash(path))
+                                  by_source=dict(sorted(sources.items())))
             summary[split] = dict(sorted(counts.items()))
         if len(splits["train"]) != 6 * quota or any(
             summary["train"].get(f"{lang}/score/{i}") != quota // 5

@@ -84,9 +84,9 @@ The output JSONL contains a predicted candidate ID and a probability for each su
 
 ## Data, training, and evaluation
 
-The historical benchmark has **269,271 train, 6,750 dev, and 24,709 test questions**. Source groups include IMDb, Douban, Yelp, Weibo, GoEmotions, and TweetEval. The [original manifest](metadata/dataset-manifest.json) records source counts and split checksums for the results above.
+The historical benchmark has **269,271 train, 6,750 dev, and 24,709 test questions**. Source groups include IMDb, Douban, Yelp, Weibo, GoEmotions, and TweetEval. The [original manifest](metadata/dataset-manifest.json) lists the sample counts by split and source.
 
-To build a fresh dataset from local source files, run the command below after setting up the [source layout and dependencies](DATA.md). It runs the source converters, deduplicates text, groups the two Douban sources by film, and writes the final splits and checksums. The new splits have their own manifest and should be evaluated separately from the historical benchmark.
+To build a fresh dataset from local source files, run the command below after setting up the [source layout and dependencies](DATA.md). It runs the source converters, deduplicates text, groups the two Douban sources by film, and writes the final splits. Evaluate the rebuilt splits separately from the historical benchmark.
 
 ```bash
 python scripts/build_sentiment_dataset.py --out data/prepared/sentiment-rebuilt

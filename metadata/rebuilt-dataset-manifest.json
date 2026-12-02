@@ -22,8 +22,7 @@
         "tweeteval_sentiment": 14185,
         "weibo": 33802,
         "yelp": 70465
-      },
-      "sha256": "4072bda6be5b86bef0e87a67cb727f6595009764a368b0f728264df1a747c614"
+      }
     },
     "dev": {
       "file": "dev.jsonl",
@@ -46,8 +45,7 @@
         "tweeteval_sentiment": 450,
         "weibo": 450,
         "yelp": 450
-      },
-      "sha256": "b36ac3fc53693ebd6e7d0366639ecdcf0900e2fecd661c3f6ea5073b1222a63c"
+      }
     },
     "test": {
       "file": "test.jsonl",
@@ -70,8 +68,7 @@
         "tweeteval_sentiment": 2000,
         "weibo": 2000,
         "yelp": 2000
-      },
-      "sha256": "df4d62e05098312fef86f3ecf64c9cb16e26226ba1298cbac2fe8a89a4b1b5ff"
+      }
     }
   },
   "seed": 17
