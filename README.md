@@ -1,39 +1,47 @@
 # jev-sentiment
 
-Sentiment experiments using Qev decision primitives (`Noul`, `Choice`, `Score`). This repository contains the training implementation, selected experiment configurations, data preparation scripts, and the fixed evaluation protocol. The Qev package is adapted from [QiqianFu/Qev](https://github.com/QiqianFu/Qev); its Apache-2.0 license and notices are preserved under `Qev/`.
+**One model for yes/no sentiment judgments, emotion choices, and ordered review ratings.** Give it a text, a question, and the allowed answers. It returns a probability for each answer. The benchmark covers Chinese and English reviews and social posts, with **24,709 test questions across 15 source groups**.
+
+## What the model does
+
+| Question type | Example | Output |
+| --- | --- | --- |
+| `Noul` | Does the reviewer recommend the film? | Probabilities for `false` and `true` |
+| `Choice` | Which emotion is most evident: joy, anger, or sadness? | Probabilities over the options in the request |
+| `Score` | What star rating best matches this review? | A distribution over ordered levels and an expected level on a zero-based scale |
+
+The model reads the text and question as a shared prefix. Qev represents each supplied answer on its own candidate branch. A decision head scores the candidates together and normalizes the scores within that question. This lets the same model answer questions with different candidate sets without generating an answer string. The underlying scorer and inference code come from [QiqianFu/Qev](https://github.com/QiqianFu/Qev). This project applies that design to sentiment tasks and compares it with two classifiers on the same test split.
+
+## Results
+
+Each column below gives equal weight to each of the 15 source groups. Accuracy measures the top choice. Brier score measures squared error across the full candidate distribution. ECE-10 measures how closely top-choice confidence matches accuracy across 10 confidence bins. Lower is better for Brier and ECE.
 
 | Model | Test accuracy, source macro | Brier, source macro | ECE-10, source macro |
 | --- | ---: | ---: | ---: |
 | [jev-sentiment-4b](https://huggingface.co/Lensarism/jev-sentiment-4b) | 0.8017 | 0.2722 | 0.0383 |
 | [jev-sentiment-0.8b](https://huggingface.co/Lensarism/jev-sentiment-0.8b) | 0.7909 | 0.2857 | 0.0235 |
-| [jev-sentiment-xlm-r](https://huggingface.co/Lensarism/jev-sentiment-xlm-r) | 0.7599 | 0.3156 | 0.0354 |
-| [jev-sentiment-tfidf](https://huggingface.co/Lensarism/jev-sentiment-tfidf) | 0.5707 | 0.5023 | 0.0457 |
+| [XLM-R](https://huggingface.co/Lensarism/jev-sentiment-xlm-r) | 0.7599 | 0.3156 | 0.0354 |
+| Qev-4B (zero-shot) | 0.7006 | 0.3998 | 0.0706 |
+| [TF-IDF + logistic regression](https://huggingface.co/Lensarism/jev-sentiment-tfidf) | 0.5707 | 0.5023 | 0.0457 |
 
-The prepared dataset contains 269,271 train, 6,750 dev, and 24,709 test questions from 15 sources; see [`metadata/dataset-manifest.json`](metadata/dataset-manifest.json) for counts and checksums. The source texts are third-party datasets and are not redistributed here. The exact final dataset rendering script was not present in the source checkout; the included preparation scripts cover the available upstream stages, but the final data assembly is not reproducible from this repository alone.
+- Fine-tuned 4B improves accuracy by **10.11 percentage points** over zero-shot Qev-4B and lowers Brier from 0.3998 to 0.2722. The largest accuracy gain by question type is on `Choice`, from 62.83% to 77.33%.
+- The 0.8B model is **1.08 percentage points** behind 4B on accuracy. It has lower ECE (0.0235 vs. 0.0383), while 4B has lower Brier (0.2722 vs. 0.2857). The two probability metrics measure different properties.
+- Exact rating prediction remains the hardest task in this split. The 4B model gets **59.36%** of `Score` questions exactly right, compared with 77.33% on `Choice` and 89.45% on `Noul`.
 
-Qev checkpoints require the corresponding [Qwen3.5-0.8B-Base](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) or [Qwen3.5-4B-Base](https://huggingface.co/Qwen/Qwen3.5-4B-Base). XLM-R requires [xlm-roberta-large](https://huggingface.co/FacebookAI/xlm-roberta-large). Model repositories contain inference weights only.
-
-## Detailed Test Metrics
+<details>
+<summary>Test results by question type and source</summary>
 
 ### By Decision Primitive
 
-| Primitive (`n`) | Model | Acc | Macro-F1 | Brier ↓ | ECE-10 ↓ |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `noul` (`7,982`) | `Qev-4B` zero-shot | 0.8558 | 0.8556 | 0.2148 | 0.0142 |
-| | `jev-sentiment-tfidf` | 0.4970 | 0.3320 | 0.5000 | **0.0062** |
-| | `jev-sentiment-xlm-r` | 0.8444 | 0.8443 | 0.2039 | 0.0271 |
-| | `jev-sentiment-0.8b` | 0.8836 | 0.8836 | 0.1666 | 0.0128 |
-| | `jev-sentiment-4b` | **0.8945** | **0.8945** | **0.1527** | 0.0265 |
-| `choice` (`12,728`) | `Qev-4B` zero-shot | 0.6283 | 0.5857 | 0.4943 | 0.0551 |
-| | `jev-sentiment-tfidf` | 0.6559 | 0.5979 | 0.4683 | 0.0706 |
-| | `jev-sentiment-xlm-r` | 0.7525 | 0.7076 | 0.3417 | 0.0196 |
-| | `jev-sentiment-0.8b` | 0.7661 | 0.7690 | 0.3235 | **0.0112** |
-| | `jev-sentiment-4b` | **0.7733** | **0.7728** | **0.3146** | 0.0301 |
-| `score` (`3,999`) | `Qev-4B` zero-shot | 0.5119 | 0.5239 | 0.6049 | 0.0292 |
-| | `jev-sentiment-tfidf` | 0.4776 | 0.4652 | 0.6396 | 0.0438 |
-| | `jev-sentiment-xlm-r` | 0.5659 | 0.5655 | 0.5420 | **0.0183** |
-| | `jev-sentiment-0.8b` | 0.5831 | 0.5809 | 0.5303 | 0.0300 |
-| | `jev-sentiment-4b` | **0.5936** | **0.6051** | **0.5108** | 0.0203 |
+Scores are pooled within each question type. Each cell shows accuracy / Brier / ECE-10.
+
+| Model | `Noul` (7,982) | `Choice` (12,728) | `Score` (3,999) |
+| --- | ---: | ---: | ---: |
+| jev-sentiment-4b | 0.8945 / 0.1527 / 0.0265 | 0.7733 / 0.3146 / 0.0301 | 0.5936 / 0.5108 / 0.0203 |
+| jev-sentiment-0.8b | 0.8836 / 0.1666 / 0.0128 | 0.7661 / 0.3235 / 0.0112 | 0.5831 / 0.5303 / 0.0300 |
+| XLM-R | 0.8444 / 0.2039 / 0.0271 | 0.7525 / 0.3417 / 0.0196 | 0.5659 / 0.5420 / 0.0183 |
+| Qev-4B (zero-shot) | 0.8558 / 0.2148 / 0.0142 | 0.6283 / 0.4943 / 0.0551 | 0.5119 / 0.6049 / 0.0292 |
+| TF-IDF + logistic regression | 0.4970 / 0.5000 / 0.0062 | 0.6559 / 0.4683 / 0.0706 | 0.4776 / 0.6396 / 0.0438 |
 
 ### By Source (`Acc / Brier`)
 
@@ -55,15 +63,32 @@ Qev checkpoints require the corresponding [Qwen3.5-0.8B-Base](https://huggingfac
 | `weibo` | 0.7075 / 0.4126 | 0.4980 / 0.5000 | 0.7610 / 0.3252 | **0.7755** / 0.3097 | 0.7740 / **0.3074** |
 | `yelp` | 0.7530 / 0.3448 | 0.6180 / 0.4790 | 0.7440 / 0.3421 | 0.7725 / 0.3197 | **0.7895 / 0.2960** |
 
-## Quickstart
+</details>
 
-Install the adapted `qev` package and evaluation dependencies:
+Macro-F1 is omitted from the comparison because the Qev evaluator uses candidate positions while the baseline evaluators use semantic label IDs. The 4B results refer to the supervised checkpoint. The model repository also includes a checkpoint trained with a calibration reward, whose test metrics are not reported here.
+
+## Try it on your own text
+
+From a clone of this repository, use Python 3.10+ and a CUDA device for this example. The loader downloads the 0.8B checkpoint and its Qwen3.5 base on first use.
 
 ```bash
-pip install -e ./Qev
+python -m pip install -e ./Qev
+cat > review.jsonl <<'EOF'
+{"id":"review-1","state":"The cinematography was beautiful, but the story felt flat and I wouldn't recommend it.","questions":{"recommend":{"type":"noul","instructions":"Does the reviewer recommend the film?"},"sentiment":{"type":"choice","instructions":"What is the overall sentiment?","criteria":{"positive":"Mostly favorable","mixed":"A balance of praise and criticism","negative":"Mostly unfavorable"}},"rating":{"type":"score","instructions":"Which star rating best matches the review?","criteria":["1 star","2 stars","3 stars","4 stars","5 stars"]}}}
+EOF
+qev-predict --checkpoint Lensarism/jev-sentiment-0.8b \
+  --input review.jsonl --out predictions.jsonl
 ```
 
-Evaluate a checkpoint on prepared JSONL data:
+The output JSONL contains a predicted candidate ID and a probability for each supplied candidate. Use a new output filename when rerunning the example. For 4B, download the model repository and pass its `sft/` or `rlcr/` directory as `--checkpoint`. The corresponding base model is recorded in each checkpoint. [4B loading instructions](https://huggingface.co/Lensarism/jev-sentiment-4b#jev-sentiment-4b)
+
+## Data, training, and evaluation
+
+The prepared benchmark has **269,271 train, 6,750 dev, and 24,709 test questions**. Source groups include IMDb, Douban, Yelp, Weibo, GoEmotions, and TweetEval. The [dataset manifest](metadata/dataset-manifest.json) records the count for each source and the SHA-256 of each split. The repository includes [source preparation scripts](scripts) and the manifest. Third-party text and the exact final assembly script are unavailable in this release, so the published test split cannot be reconstructed from this repository alone.
+
+The Qev training configs adapt LoRA weights and the decision head using labeled answers. `Score` adds a ranked probability loss on the cumulative distribution, so errors farther from the reference rating are penalized more. XLM-R uses a multilingual encoder with a head per question type. The statistical baseline uses character TF-IDF with logistic regression per question type. [Qev configurations](configs) · [XLM-R training](scripts/train_xlmr.py) · [TF-IDF training](scripts/train_tfidf.py)
+
+For a prepared Qev split, put `manifest.json` and the canonical JSONL files together in one directory. The evaluator checks the requested split against the manifest and reports metrics by question type and source.
 
 ```bash
 python scripts/eval_qev.py \
@@ -73,4 +98,4 @@ python scripts/eval_qev.py \
   --split test
 ```
 
-For `Lensarism/jev-sentiment-4b`, download the repository first and pass the `sft` (or `rlcr`) subdirectory as `--checkpoint` with `--base Qwen/Qwen3.5-4B-Base`.
+These comparisons describe this benchmark and these model configurations. The backbones, input limits, and heads vary across models, so the results cannot isolate the effect of candidate branching. Apache-2.0 attribution for the adapted Qev code is in [Qev/NOTICE](Qev/NOTICE).
