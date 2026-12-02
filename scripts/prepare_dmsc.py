@@ -25,7 +25,7 @@ QUESTION = {
 ROLES = {"train": "train", "dev": "development", "test": "test"}
 
 
-def rows(csv_path):
+def raw_rows(csv_path):
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         required = {"Movie_Name_CN", "Movie_Name_EN", "Star", "Comment"}
@@ -37,7 +37,12 @@ def rows(csv_path):
             movie = (row["Movie_Name_CN"].strip(), row["Movie_Name_EN"].strip())
             if not all(movie):
                 raise ValueError(f"missing film name in DMSC data row {index}")
-            yield index, movie, STARS.get(row["Star"].strip()), row["Comment"].strip()
+            yield index, movie, row["Star"].strip(), row["Comment"].strip()
+
+
+def rows(csv_path):
+    for index, movie, star, text in raw_rows(csv_path):
+        yield index, movie, STARS.get(star), text
 
 
 def deduplicate(csv_path):

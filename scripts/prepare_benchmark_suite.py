@@ -13,7 +13,7 @@ from qev.schema import typed_record
 from prepare_sentiment_suite import clean_text, norm_key, write_qev_dataset
 
 
-def build_smp2020_ewect(root: Path):
+def build_smp2020_ewect(root: Path, *, prepared=None):
     base = root / "data/raw/smp2020_ewect/extracted/BERT_SMP2020-EWECT-main/data/clean"
     criteria = {
         "happy": "积极", "angry": "愤怒", "sad": "悲伤",
@@ -52,11 +52,12 @@ def build_smp2020_ewect(root: Path):
                     }}},
                     source=f"smp2020-{tag}", record_id=f"smp-{tag}-{sp}:{r['id']}", group_id=f"smp-{tag}:{r['id']}",
                 ).to_dict())
-    write_qev_dataset(root / "data/prepared/smp2020-ewect", splits, {"note": "usual+virus, emoticon-stripped, leak-free"})
+    write_qev_dataset((prepared or root / "data/prepared") / "smp2020-ewect", splits,
+                      {"note": "usual+virus, emoticon-stripped, leak-free"})
     return splits
 
 
-def build_asap_multi(root: Path):
+def build_asap_multi(root: Path, *, prepared=None):
     raw_dir = root / "data/raw/asap/extracted/asap-master/data"
     star_criteria = ["1星（很差）", "2星（较差）", "3星（一般）", "4星（推荐）", "5星（力荐）"]
     aspect_criteria = {"-2": "未提及", "-1": "负向评价", "0": "中性评价", "1": "正向评价"}
@@ -103,11 +104,12 @@ def build_asap_multi(root: Path):
                     {"state": txt, "questions": qs},
                     source="asap-dianping", record_id=f"asap-{sp}:{row['id']}", group_id=f"asap:{row['id']}",
                 ).to_dict())
-    write_qev_dataset(root / "data/prepared/asap-multi-aspect", splits, {"note": "Score + multi-aspect Choice over shared state"})
+    write_qev_dataset((prepared or root / "data/prepared") / "asap-multi-aspect", splits,
+                      {"note": "Score + multi-aspect Choice over shared state"})
     return splits
 
 
-def build_yelp_score(root: Path, per_star_train: int = 20000, seed: int = 17):
+def build_yelp_score(root: Path, per_star_train: int = 20000, seed: int = 17, *, prepared=None):
     raw_dir = root / "data/raw/yelp_review_full"
     criteria = ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"]
     rng = random.Random(seed)
@@ -153,11 +155,12 @@ def build_yelp_score(root: Path, per_star_train: int = 20000, seed: int = 17):
     rng.shuffle(te_rows)
     n_dev = 5000
     splits = {"train": tr_all, "dev": te_rows[:n_dev], "test": te_rows[n_dev:]}
-    write_qev_dataset(root / "data/prepared/yelp-score-100k", splits, {"note": "20k per star (100k train), balanced Score"})
+    write_qev_dataset((prepared or root / "data/prepared") / "yelp-score-100k", splits,
+                      {"note": "20k per star (100k train), balanced Score"})
     return splits
 
 
-def build_en_binary(root: Path, name: str, files: dict[str, Path], source: str):
+def build_en_binary(root: Path, name: str, files: dict[str, Path], source: str, *, prepared=None):
     criteria = {"negative": "Negative sentiment", "positive": "Positive sentiment"}
     splits = {"train": [], "dev": [], "test": []}
     seen_eval = set()
@@ -187,11 +190,12 @@ def build_en_binary(root: Path, name: str, files: dict[str, Path], source: str):
         rng.shuffle(splits["test"])
         splits["dev"] = splits["test"][:2500]
         splits["test"] = splits["test"][2500:]
-    write_qev_dataset(root / "data/prepared" / name, splits, {"note": f"{source} deduplicated binary choice"})
+    write_qev_dataset((prepared or root / "data/prepared") / name, splits,
+                      {"note": f"{source} deduplicated binary choice"})
     return splits
 
 
-def build_tweeteval(root: Path):
+def build_tweeteval(root: Path, *, prepared=None):
     base = root / "data/raw/tweet_eval"
     configs = {
         "tweeteval-sentiment": ("sentiment", {"0": "negative", "1": "neutral", "2": "positive"},
@@ -223,7 +227,7 @@ def build_tweeteval(root: Path):
                     }}},
                     source=out_name, record_id=f"{out_name}-{sp}:{i}", group_id=f"{out_name}-{sp}:{i}",
                 ).to_dict())
-        write_qev_dataset(root / "data/prepared" / out_name, splits, {"note": f"tweet_eval/{sub}"})
+        write_qev_dataset((prepared or root / "data/prepared") / out_name, splits, {"note": f"tweet_eval/{sub}"})
 
 
 if __name__ == "__main__":

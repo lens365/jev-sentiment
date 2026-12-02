@@ -122,7 +122,7 @@ def build_dmsc_balanced(root: Path, per_class_train: int = 50000, min_chars: int
     return splits
 
 
-def build_weibo_clean(root: Path, min_chars: int = 6, seed: int = 17):
+def build_weibo_clean(root: Path, min_chars: int = 6, seed: int = 17, *, prepared=None):
     csv_path = root / "data/raw/weibo/weibo_senti_100k.csv"
     first = {}
     rejected = set()
@@ -166,11 +166,12 @@ def build_weibo_clean(root: Path, min_chars: int = 6, seed: int = 17):
         splits["train"].extend(items[n_dev + n_test:])
     for sp in splits.values():
         rng.shuffle(sp)
-    write_qev_dataset(root / "data/prepared/weibo-clean", splits, {"stats": dict(stats), "min_chars": min_chars})
+    write_qev_dataset((prepared or root / "data/prepared") / "weibo-clean", splits,
+                      {"stats": dict(stats), "min_chars": min_chars})
     return splits
 
 
-def build_chnsenticorp(root: Path):
+def build_chnsenticorp(root: Path, *, prepared=None):
     raw_dir = root / "data/raw/chnsenticorp"
     splits = {}
     seen_eval = set()
@@ -189,7 +190,8 @@ def build_chnsenticorp(root: Path):
             lbl = "positive" if int(lbl_int) == 1 else "negative"
             out.append(make_record(txt, lbl, "chnsenticorp", f"chn-{sp}:{i}", f"chn-{sp}:{i}"))
         splits[sp] = out
-    write_qev_dataset(root / "data/prepared/chnsenticorp", splits, {"note": "deduplicated, train-vs-eval leak-free"})
+    write_qev_dataset((prepared or root / "data/prepared") / "chnsenticorp", splits,
+                      {"note": "deduplicated, train-vs-eval leak-free"})
     return splits
 
 

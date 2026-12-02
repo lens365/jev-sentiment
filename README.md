@@ -84,7 +84,13 @@ The output JSONL contains a predicted candidate ID and a probability for each su
 
 ## Data, training, and evaluation
 
-The prepared benchmark has **269,271 train, 6,750 dev, and 24,709 test questions**. Source groups include IMDb, Douban, Yelp, Weibo, GoEmotions, and TweetEval. The [dataset manifest](metadata/dataset-manifest.json) records the count for each source and the SHA-256 of each split. The repository includes [source preparation scripts](scripts) and the manifest. Third-party text and the exact final assembly script are unavailable in this release, so the published test split cannot be reconstructed from this repository alone.
+The historical benchmark has **269,271 train, 6,750 dev, and 24,709 test questions**. Source groups include IMDb, Douban, Yelp, Weibo, GoEmotions, and TweetEval. The [original manifest](metadata/dataset-manifest.json) records source counts and split checksums for the results above.
+
+To build a fresh dataset from local source files, run the command below after setting up the [source layout and dependencies](DATA.md). It runs the source converters, deduplicates text, groups the two Douban sources by film, and writes the final splits and checksums. The new splits have their own manifest and should be evaluated separately from the historical benchmark.
+
+```bash
+python scripts/build_sentiment_dataset.py --out data/prepared/sentiment-rebuilt
+```
 
 The Qev training configs adapt LoRA weights and the decision head using labeled answers. `Score` adds a ranked probability loss on the cumulative distribution, so errors farther from the reference rating are penalized more. XLM-R uses a multilingual encoder with a head per question type. The statistical baseline uses character TF-IDF with logistic regression per question type. [Qev configurations](configs) · [XLM-R training](scripts/train_xlmr.py) · [TF-IDF training](scripts/train_tfidf.py)
 

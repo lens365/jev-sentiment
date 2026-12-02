@@ -1,0 +1,78 @@
+{
+  "schema": "qev.data.v1",
+  "files": {
+    "train": {
+      "file": "train.jsonl",
+      "role": "train",
+      "records": 270000,
+      "questions": 270000,
+      "by_source": {
+        "asap": 28067,
+        "chinese_logic": 2176,
+        "chnsenticorp": 7564,
+        "douban_243k": 12974,
+        "douban_dmsc": 23440,
+        "go_emotions": 14186,
+        "imdb": 24779,
+        "nlpcc2014": 5838,
+        "rotten_tomatoes": 8526,
+        "smp2020_usual": 14323,
+        "smp2020_virus": 6816,
+        "tweeteval_irony": 2859,
+        "tweeteval_sentiment": 14185,
+        "weibo": 33802,
+        "yelp": 70465
+      },
+      "sha256": "4072bda6be5b86bef0e87a67cb727f6595009764a368b0f728264df1a747c614"
+    },
+    "dev": {
+      "file": "dev.jsonl",
+      "role": "development",
+      "records": 6750,
+      "questions": 6750,
+      "by_source": {
+        "asap": 450,
+        "chinese_logic": 450,
+        "chnsenticorp": 450,
+        "douban_243k": 450,
+        "douban_dmsc": 450,
+        "go_emotions": 450,
+        "imdb": 450,
+        "nlpcc2014": 450,
+        "rotten_tomatoes": 450,
+        "smp2020_usual": 450,
+        "smp2020_virus": 450,
+        "tweeteval_irony": 450,
+        "tweeteval_sentiment": 450,
+        "weibo": 450,
+        "yelp": 450
+      },
+      "sha256": "b36ac3fc53693ebd6e7d0366639ecdcf0900e2fecd661c3f6ea5073b1222a63c"
+    },
+    "test": {
+      "file": "test.jsonl",
+      "role": "test",
+      "records": 24719,
+      "questions": 24719,
+      "by_source": {
+        "asap": 2000,
+        "chinese_logic": 960,
+        "chnsenticorp": 1177,
+        "douban_243k": 2000,
+        "douban_dmsc": 2000,
+        "go_emotions": 2000,
+        "imdb": 2000,
+        "nlpcc2014": 732,
+        "rotten_tomatoes": 1066,
+        "smp2020_usual": 2000,
+        "smp2020_virus": 2000,
+        "tweeteval_irony": 784,
+        "tweeteval_sentiment": 2000,
+        "weibo": 2000,
+        "yelp": 2000
+      },
+      "sha256": "df4d62e05098312fef86f3ecf64c9cb16e26226ba1298cbac2fe8a89a4b1b5ff"
+    }
+  },
+  "seed": 17
+}

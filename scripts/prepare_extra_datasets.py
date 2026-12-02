@@ -16,7 +16,7 @@ from qev.schema import typed_record
 from prepare_sentiment_suite import EMOTICON_RE, clean_text, make_record, norm_key, write_qev_dataset
 
 
-def build_logic_sentiment(root: Path):
+def build_logic_sentiment(root: Path, *, prepared=None):
     raw_dir = root / "data/raw/chinese_logic_sentiment"
     splits = {}
     seen_eval = set()
@@ -41,10 +41,10 @@ def build_logic_sentiment(root: Path):
                 gid = f"{row.get('type', 'unknown')}|{row.get('domain', 'unknown')}"
                 out.append(make_record(txt, lbl, "chinese-logic-sentiment", f"logic-{sp}:{i}", gid))
         splits[sp] = out
-    write_qev_dataset(root / "data/prepared/chinese-logic-sentiment", splits, {"stats": dict(stats)})
+    write_qev_dataset((prepared or root / "data/prepared") / "chinese-logic-sentiment", splits, {"stats": dict(stats)})
 
 
-def build_douban_score(root: Path, min_chars: int = 8, seed: int = 17):
+def build_douban_score(root: Path, min_chars: int = 8, seed: int = 17, *, prepared=None):
     with (root / "data/raw/douban_movie_comments/new_data.json").open("r", encoding="utf-8") as f:
         raw = json.load(f)
     pat = re.compile(r"^我给他打\s*([1-5])\s*星[，,]\s*(.*)$", re.S)
@@ -104,7 +104,7 @@ def build_douban_score(root: Path, min_chars: int = 8, seed: int = 17):
         splits[sp].extend(rows)
     for sp in splits.values():
         rng.shuffle(sp)
-    write_qev_dataset(root / "data/prepared/douban-243k-score", splits,
+    write_qev_dataset((prepared or root / "data/prepared") / "douban-243k-score", splits,
                       {"stats": dict(stats), "movies": {"train": len(movies) - n_dev - n_test, "dev": n_dev, "test": n_test}})
 
 
@@ -164,7 +164,7 @@ def build_simplifyweibo_4moods(root: Path, min_chars: int = 6, seed: int = 17):
     write_qev_dataset(root / "data/prepared/simplifyweibo-4moods", splits, {"stats": dict(stats)})
 
 
-def build_nlpcc2014_emotion(root: Path, min_chars: int = 6, seed: int = 17):
+def build_nlpcc2014_emotion(root: Path, min_chars: int = 6, seed: int = 17, *, prepared=None):
     criteria = {
         "happiness": "高兴", "like": "喜欢", "sadness": "悲伤", "anger": "愤怒",
         "disgust": "厌恶", "fear": "恐惧", "surprise": "惊讶",
@@ -219,7 +219,7 @@ def build_nlpcc2014_emotion(root: Path, min_chars: int = 6, seed: int = 17):
         splits["train"].extend(items[n_d + n_t:])
     for sp in splits.values():
         rng.shuffle(sp)
-    write_qev_dataset(root / "data/prepared/nlpcc2014-weibo-emotion", splits, {"stats": dict(stats)})
+    write_qev_dataset((prepared or root / "data/prepared") / "nlpcc2014-weibo-emotion", splits, {"stats": dict(stats)})
 
 
 if __name__ == "__main__":
